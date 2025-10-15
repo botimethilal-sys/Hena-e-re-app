@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Hëna e Re (Cloud PWA)</title>
+<!-- PWA MANIFEST (I futur direkt ne HTML) -->
+<link rel="manifest" href="data:application/json;base64,eyJpY29ucyI6W3sic2l6ZXMiOiIxOTJ4MTkyIiwidHlwZSI6ImltYWdlL3BuZyIsInNyYyI6Imljb24tMTkyeDE5Mi5wbmcifSx7InNpemVzIjoiNTEyeDUxMiIsInR5cGUiOiJpbWFnZS9wbmciLCJzcmMiOiJpY29uLTUxMng1MTIucG5nIn1dLCJuYW1lIjoiSMOlblwgZSBfUmVfYSBFKEdyb3VwKSIsInNob3J0X25hbWUiOiJIw7NuYV9lX1JlX2EgRSIsImRlc2NyaXB0aW9uIjoiS2FsZW5kYXJpIElzbGFtaWsgQ2xvdWQgZGhlIE1qZXRlIEZldGFyZSIsInN0YXJ0X3VybCI6Ii4vaW5kZXguaHRtbCIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwiYmFja2dyb3VuZF9jb2xvciI6IiMwYjE0MjMiLCJ0aGVtZV9jb2xvciI6IiMwYjE0MjMifQ==">
+<meta name="theme-color" content="#0b1423">
+<link rel="apple-touch-icon" href="icon-192x192.png">
+<style>
+:root{--bg:#0b1423;--ink:#e5e7eb;--muted:#9aa3b2;--card:#0f1a2c;--accent:#7ab6ff;--gold:#f3c969;--cell:#11223a;--cell2:#0f2240;--white:#f79b4f;--red:#ff5a5a}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:520px;margin:0 auto;padding:14px}
+.tabs{display:flex;gap:8px;position:sticky;top:0;background:var(--bg);padding-bottom:8px;z-index:5;overflow-x:auto}
+.tab{flex:0 0 auto;text-align:center;background:#13243d;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer;color:#c9d3e0;user-select:none;min-width:70px}
+.tab.on{background:#1a345a;color:#fff}
+.page{display:none}.page.on{display:block}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:10px 0}
+.muted{color:var(--muted);font-size:12px}
+.btn{border:0;border-radius:10px;padding:10px 12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.btn3d{background:#cbdaf7;color:#0b1423;box-shadow:0 6px 0 #5a8fd7,0 12px 24px rgba(0,0,0,.15);transition:transform .1s ease-in-out,box-shadow .1s ease-in-out}
+.btn3d:active{transform:translateY(3px);box-shadow:0 3px 0 #5a8fd7,0 6px 12px rgba(0,0,0,.1)}
+.btn3d.ok{background:#a7f3d0;box-shadow:0 6px 0 #0e8f67,0 12px 24px rgba(0,0,0,.18);color:#05290c}
+.btn3d.ok:active{box-shadow:0 3px 0 #0e8f67,0 6px 12px rgba(0,0,0,.1)}
+.btn3d.no{background:#ff9aa2;box-shadow:0 6px 0 #b42c41,0 12px 24px rgba(0,0,0,.18);color:#2a0707}
+.btn3d.no:active{box-shadow:0 3px 0 #b42c41,0 6px 12px rgba(0,0,0,.1)}
+input,select{background:#0d1b30;color:#e5e7eb;border:1px solid #254b7a;border-radius:10px;padding:8px}
+.headerPill{background:#1a3a2a;border-radius:18px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.headerPill .name{font-weight:800;letter-spacing:.4px}
+.headerPill .num{width:32px;height:32px;border-radius:999px;border:2px solid var(--gold);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:800}
+.headerPill .year{font-weight:900;font-size:20px}
+.dows{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;color:#aab6c6;font-weight:700;font-size:12px;padding:4px 0 8px}
+.sep{height:1px;background:#2b4c3d;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cell{background:var(--cell);border-radius:12px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;transition:background .2s}
+.empty{background:transparent}
+.num{position:relative;font-weight:800;font-size:18px;line-height:18px;z-index:1}
+.num.white::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:999px;background:var(--white);z-index:-1}
+.g{font-size:12px;color:#9aa3b2;margin-top:2px}
+.today{outline:2px solid #7ab6ff;outline-offset: -2px;}
+.red{color:var(--red)}
+.pending{background:var(--cell2)}
+.legend{display:flex;align-items:center;gap:8px;margin-top:6px;color:#cbd5e1}
+.dot{width:14px;height:14px;border-radius:999px;background:var(--white)}
+details{background:#0d213a;border:1px solid #254b7a;border-radius:10px;padding:8px;margin:6px 0}
+details>summary{cursor:pointer;font-weight:700}
+.compass{width:240px;height:240px;border:2px solid #2c3e66;border-radius:999px;margin:10px auto;position:relative;background:#0d1b30}
+.arrow{position:absolute;left:50%;top:50%;width:4px;height:90px;background:#f3c969;transform-origin:center 85px;border-radius:3px}
+.dir{margin-top:8px;text-align:center}
+.ayah{margin:6px 0}.ayah-num{display:inline-block;background:#20314f;color:#dfe7ff;border-radius:8px;padding:2px 6px;margin:0 6px;font-size:12px}
+.footerRow{display:flex;justify-content:center;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.tgLink{display:inline-flex;align-items:center;gap:8px;background:#172b4d;border:1px solid #2b4c7e;padding:8px 12px;border-radius:12px;text-decoration:none;color:#d9e8ff}
+.tgLink svg{width:18px;height:18px;fill:#229ED9}
+.copy{color:#9aa3b2;font-size:12px}
+.status-msg{margin:10px 0;padding:12px;background:#20314f;border-radius:10px;text-align:center;display:block}
+.status-success{background:#114227;color:#a7f3d0}
+.status-error{background:#421111;color:#ff9aa2}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tabs">
+    <div class="tab on" data-id="home">Ballina</div>
+    <div class="tab" data-id="kal">Kalendar</div>
+    <div class="tab" data-id="dhikri">Dhikri</div>
+    <div class="tab" data-id="asma">Emrat</div>
+    <div class="tab" data-id="quran">Kurani</div>
+    <div class="tab" data-id="kibla">Kibla</div>
+    <div class="tab" data-id="adm">Admin</div>
+  </div>
+  
+  <div id="loadingStatus" class="status-msg">
+      Duke u lidhur me serverin Cloud... (Pritni)
+  </div>
+
+  <!-- BALLINA -->
+  <div id="home" class="page on">
+    <div class="card" style="text-align:center">
+      <canvas id="moon" width="300" height="300" style="display:block;margin:0 auto;background:#000;border-radius:50%"></canvas>
+      <div id="todayHijri" style="font-size:18px;font-weight:800;margin-top:8px">—</div>
+      <div id="todayGreg" class="muted">—</div>
+      <div class="footerRow">
+        <a class="tgLink" href="https://t.me/hilal_albania" target="_blank" rel="noopener">
+          <svg viewBox="0 0 240 240" aria-hidden="true"><path d="M120 0a120 120 0 1 0 0 240 120 120 0 0 0 0-240Zm57 81-19 90c-1 7-6 9-12 6l-33-24-16 15c-2 2-4 3-7 3l3-36 65-58c3-3-1-4-5-2l-81 51-35-11c-7-2-7-7 1-11l136-52c6-2 12 1 10 11Z"/></svg>
+          t.me/hilal_albania
+        </a>
+        <div class="copy">© Hëna e Re | ID: <span id="userIdDisplay">Anonim</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KALENDAR -->
+  <div id="kal" class="page">
+    <div class="headerPill">
+      <div class="name" id="hdrName">RABI’ EL‑AKHIR</div>
+      <div class="num" id="hdrNum">4</div>
+      <div class="year" id="hdrYear">1447</div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0;flex-wrap:wrap;gap:10px">
+        <button class="btn btn3d" id="prevMonth">◀ Muaji i kaluar</button>
+        <div class="muted" id="viewLabel">Muaji aktual</div>
+        <button class="btn btn3d" id="nextMonth">Muaji pasardhës ▶</button>
+      </div>
+      <div class="dows"><div>Hën</div><div>Mar</div><div>Mër</div><div>Enj</div><div>Pre</div><div>Sht</div><div>Die</div></div>
+      <div class="sep"></div>
+      <div id="grid" class="grid"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap">
+        <button class="btn btn3d ok" id="btnSeen">U pa Hëna</button>
+        <button class="btn btn3d no" id="btnNot">Nuk u pa</button>
+        <button class="btn btn3d" id="btnNext" style="display:none">Kalo te Muaji Pasardhës</button>
+      </div>
+      <div id="obsNote" style="margin-top:10px;color:#cbd5e1"></div>
+      <div class="legend"><span class="dot"></span> : Ditët e Bardha të cilat preferohet të agjërohen</div>
+    </div>
+  </div>
+
+  <!-- DHIKRI -->
+  <div id="dhikri" class="page">
+    <div class="card"><h3>Dhikri i Mëngjesit</h3><div id="dhikrMorning"></div></div>
+    <div class="card"><h3>Dhikri i Mbrëmjes</h3><div id="dhikrEvening"></div></div>
+  </div>
+
+  <!-- EMRAT -->
+  <div id="asma" class="page">
+    <div class="card" id="asmaList"></div>
+  </div>
+
+  <!-- KURANI -->
+  <div id="quran" class="page">
+    <div class="card">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <label>Surja: <select id="surahSel"></select></label>
+        <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="mode" value="mushaf" checked/> Mushaf i Medinës (me ngjyra)</label>
+        <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="mode" value="text"/> Tekst (Uthmani)</label>
+        <button class="btn btn3d" id="loadSurah">Shfaq</button>
+      </div>
+      <div id="mushafBox" style="margin-top:8px;display:grid;gap:10px"></div>
+      <div id="quranBox" style="white-space:pre-wrap;display:none"></div>
+      <audio id="surahAudio" controls style="width:100%;margin:8px 0;display:none"></audio>
+      <p class="muted">Mushaf i Medinës (imazhe) nga quran.ksu.edu.sa. Nëse s’ngarkohet, kalon te Teksti (Uthmani). Audio: Al‑Afasy.</p>
+    </div>
+  </div>
+
+  <!-- KIBLA -->
+  <div id="kibla" class="page">
+    <div class="card">
+      <div class="compass"><div id="arrow" class="arrow"></div></div>
+      <div id="qdir" class="dir">Po marrim pozicionin…</div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="adm" class="page">
+    <div class="card">
+      <p class="muted">Këto vlera përdoren vetëm si bazë nëse s'gjendet asnjë e dhënë tjetër në bazë të dhënash.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <label>Muaji: <select id="mIdx"></select></label>
+        <label>Viti: <input id="mYear" type="number" style="width:110px"/></label>
+        <label>Dita 1: <input id="mStart" type="date"/></label>
+        <button class="btn btn3d" id="saveBtn">Ruaj Muajin Baze</button>
+      </div>
+      <p class="muted" style="margin-top:8px">Përdorni butonat "U pa Hëna" apo "Nuk u pa" te seksioni Kalendar për të ruajtur vendimet zyrtare.</p>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  // FIREBASE IMPORTS
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import { getFirestore, doc, onSnapshot, setDoc, updateDoc, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  // Global Firebase/Auth instances
+  let app, db, auth, userId = 'anon';
+  const CALENDAR_DOC_ID = 'current_state';
+
+  // State Management
+  const months=[{name:'Muharrem',num:1},{name:'Safer',num:2},{name:'Rabi’ el‑Evvel',num:3},{name:'Rabi’ el‑Akhir',num:4},{name:'Xhumada el‑Ula',num:5},{name:'Xhumada el‑Ahir',num:6},{name:'Rexheb',num:7},{name:'Shaban',num:8},{name:'Ramazan',num:9},{name:'Sheval',num:10},{name:'Dhul‑ka’de',num:11},{name:'Dhul‑hixhxhe',num:12}];
+  // S: State current (default/fallback)
+  let S = {idx:3, year:1447, start:'2025-09-24', length:null}; 
+  let HIST = []; // History of past months
+  let viewIndex = 0; // Index in HIST, or HIST.length for current month
+  let isAuthReady = false;
+
+  // UI Elements
+  const loadingStatusEl = document.getElementById('loadingStatus');
+
+  // --- Utility Functions ---
+  const ALM=['Jan','Shk','Mar','Pri','Maj','Qer','Kor','Gus','Sht','Tet','Nën','Dhj'];
+  const fmt=d=>String(d.getDate()).padStart(2,'0')+' '+ALM[d.getMonth()]+' '+d.getFullYear();
+  const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+  const mon0=js=>(js+6)%7;
+  const white=new Set([13,14,15]);
+
+  function getPath() {
+      const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+      // Path for public, shared data: /artifacts/{appId}/public/data/{collection_name}/
+      return {
+          collection: `artifacts/${appId}/public/data/hijri_calendar`,
+          doc: CALENDAR_DOC_ID
+      };
+  }
+  
+  // --- UI INITIALIZATION (Runs immediately, regardless of Firebase status) ---
+  function initUI() {
+      // 1. Tab Initialization (Ensures all tabs and buttons are clickable)
+      document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+        document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+        document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+        t.classList.add('on'); document.getElementById(t.dataset.id).classList.add('on');
+      });
+
+      // 2. Admin Select Setup
+      const mIdxSel=document.getElementById('mIdx');
+      months.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${m.name} (${m.num})`;mIdxSel.appendChild(o)});
+
+      // 3. Static Content Renders
+      renderDhikr();
+      renderAsma();
+      
+      // 4. Initial Calendar/Home Render (using default S)
+      renderCal();
+      renderHome();
+      
+      // 5. Kibla Setup (Independent)
+      setupKibla();
+
+      loadingStatusEl.textContent = 'Aplikacioni i Ballinës u ngarkua. Po lidhemi me Cloud...';
+  }
+
+  // --- FIREBASE INITIALIZATION AND AUTH ---
+  async function initFirebase() {
+      try {
+          setLogLevel('Debug');
+          const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+          if (Object.keys(firebaseConfig).length === 0) {
+              throw new Error("Firebase config mungon. Po punojmë me të dhëna bazë.");
+          }
+
+          app = initializeApp(firebaseConfig);
+          db = getFirestore(app);
+          auth = getAuth(app);
+
+          await new Promise((resolve, reject) => {
+              const unsubscribe = onAuthStateChanged(auth, async (user) => {
+                  unsubscribe(); // Stop listening after the first state change
+                  
+                  if (!user) {
+                      const token = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+                      if (token) {
+                          await signInWithCustomToken(auth, token);
+                      } else {
+                          await signInAnonymously(auth);
+                      }
+                  }
+                  userId = auth.currentUser?.uid || 'anon';
+                  resolve();
+              }, reject);
+          });
+          
+          document.getElementById('userIdDisplay').textContent = userId;
+          isAuthReady = true;
+          loadingStatusEl.textContent = 'Lidhja me Cloud u realizua me sukses.';
+          loadingStatusEl.classList.add('status-success');
+          
+          setupFirestoreListeners();
+
+      } catch (error) {
+          console.error("Gabim në inicializimin e Firebase ose Autentikim:", error);
+          loadingStatusEl.textContent = 'Gabim në Lidhjen me Cloud. Po punojmë me të dhënat bazë lokale.';
+          loadingStatusEl.classList.add('status-error');
+      } finally {
+        // Hide the status message after 5 seconds regardless of success/fail
+        setTimeout(() => {
+             loadingStatusEl.style.display = 'none';
+        }, 5000);
+      }
+  }
+
+  // --- FIRESTORE LOGIC ---
+  function setupFirestoreListeners() {
+      if (!isAuthReady || !db) return;
+      const path = getPath();
+      const docRef = doc(db, path.collection, path.doc);
+      
+      onSnapshot(docRef, (docSnap) => {
+          if (docSnap.exists()) {
+              const data = docSnap.data();
+              // Parse history if stored as a JSON string 
+              try {
+                  data.history = data.history ? JSON.parse(data.history) : [];
+              } catch (e) {
+                  console.error("Gabim gjatë parse-imit të historisë:", e);
+                  data.history = [];
+              }
+              S = data;
+          } else {
+              // Document doesn't exist, set initial default state
+              console.log("Nuk u gjet dokument, po ruajmë gjendjen bazë.");
+              setDoc(docRef, {...S, history: JSON.stringify([])}, { merge: true }).catch(err => console.error("Gabim në ruajtjen e gjendjes bazë:", err));
+          }
+          HIST = S.history;
+          viewIndex = HIST.length;
+          renderCal();
+          renderHome();
+          renderAdmin();
+      }, (error) => {
+          console.error("Gabim gjatë marrjes së gjendjes së kalendarit (onSnapshot):", error);
+          loadingStatusEl.textContent = 'Gabim i Lidhjes me Firestore. Të dhënat live mund të mos punojnë.';
+          loadingStatusEl.classList.add('status-error');
+          loadingStatusEl.style.display = 'block';
+      });
+  }
+
+  // Update current state and history array
+  async function updateCalendarState(newS, isNewMonth = false) {
+      if (!isAuthReady) {
+          // IMPORTANT: Do not use alert(), using console.error and simple text update
+          console.error("Nuk jeni lidhur me Cloud. Të dhënat nuk do të ruhen apo ndahen.");
+          loadingStatusEl.textContent = 'Nuk jeni lidhur me Cloud. Të dhënat nuk u ruajtën.';
+          loadingStatusEl.classList.add('status-error');
+          loadingStatusEl.style.display = 'block';
+          setTimeout(() => { loadingStatusEl.style.display = 'none'; }, 5000);
+          return false;
+      }
+      const path = getPath();
+      const docRef = doc(db, path.collection, path.doc);
+
+      try {
+          let updatedHistory = HIST;
+          if (isNewMonth) {
+              const closedMonth = {...S};
+              updatedHistory = [...HIST, closedMonth];
+              S = newS;
+          } else {
+              S = newS;
+          }
+
+          // Ruajmë S dhe string-izojmë historinë
+          await setDoc(docRef, { 
+              ...S, 
+              history: JSON.stringify(updatedHistory) 
+          });
+
+          // Përditësojmë gjendjen lokale pas ruajtjes
+          HIST = updatedHistory;
+          viewIndex = HIST.length;
+          renderCal();
+          renderHome();
+          
+          loadingStatusEl.textContent = 'Gjendja u ruajt në Cloud.';
+          loadingStatusEl.classList.remove('status-error');
+          loadingStatusEl.classList.add('status-success');
+          loadingStatusEl.style.display = 'block';
+          setTimeout(() => { loadingStatusEl.style.display = 'none'; }, 5000);
+
+          return true;
+      } catch (e) {
+          console.error("Dështoi ruajtja e gjendjes së kalendarit:", e);
+          loadingStatusEl.textContent = 'Dështoi ruajtja në Cloud. Provo përsëri.';
+          loadingStatusEl.classList.add('status-error');
+          loadingStatusEl.style.display = 'block';
+          setTimeout(() => { loadingStatusEl.style.display = 'none'; }, 5000);
+          return false;
+      }
+  }
+
+  // --- CALENDAR LOGIC ---
+
+  function setHeader(m){document.getElementById('hdrName').textContent=months[m.idx].name.toUpperCase();document.getElementById('hdrNum').textContent=m.num??months[m.idx].num;document.getElementById('hdrYear').textContent=m.year}
+  function getVM(){return viewIndex < HIST.length ? HIST[viewIndex] : S}
+  
+  function nextMonthInfo(m){
+    const len=m.length??30;
+    const st=new Date(m.start+'T00:00:00');
+    const ns=addDays(st,len).toISOString().slice(0,10);
+    const ni=(m.idx+1)%12;
+    const ny=(m.idx===11)?(m.year+1):m.year;
+    return{idx:ni,year:ny,start:ns,length:null}
+  }
+
+  function prevMonthGuess(m){
+    const st=new Date(m.start+'T00:00:00');
+    // Just for display: guess the previous month was 30 days
+    const ps=addDays(st,-30).toISOString().slice(0,10);
+    const pi=(m.idx+11)%12;
+    const py=(m.idx===0)?(m.year-1):m.year;
+    return{idx:pi,year:py,start:ps,length:null}
+  }
+
+  function renderCal(){
+    const VM=getVM(); setHeader(VM);
+    document.getElementById('viewLabel').textContent=(viewIndex===HIST.length)?'Muaji aktual':`Histori: ${months[VM.idx].name} ${VM.year}`;
+    const grid=document.getElementById('grid'); grid.innerHTML='';
+    
+    // Check for valid start date before proceeding with calculation
+    const start = new Date(VM.start+'T00:00:00');
+    if (isNaN(start.getTime())) {
+        grid.innerHTML = '<div style="grid-column: 1 / span 7; text-align: center; color: var(--red); padding: 10px;">Gabim në datën e fillimit të muajit. Ruani një datë të saktë te seksioni Admin.</div>';
+        return;
+    }
+
+    const lead=mon0(start.getDay());
+    const today=new Date();
+    
+    const len = VM.length ?? 30;
+
+    // Calculate the current day in Hijri month
+    const currentDateOnly = new Date(today.getFullYear(),today.getMonth(),today.getDate());
+    const startDateOnly = new Date(start.getFullYear(),start.getMonth(),start.getDate());
+    const diffTime = currentDateOnly.getTime() - startDateOnly.getTime();
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1; // +1 to make it day 1
+
+    const live = Math.max(1, Math.min(len, diffDays));
+
+    for(let i=0;i<lead;i++){const e=document.createElement('div');e.className='cell empty';grid.appendChild(e)}
+    for(let d=1;d<=30;d++){
+      const cell=document.createElement('div');cell.className='cell';
+      const num=document.createElement('div');num.className='num';num.textContent=d;
+      const g=document.createElement('div');g.className='g';
+      const gd=addDays(start,d-1);
+      
+      if(white.has(d))num.classList.add('white');
+      // Only highlight 'today' if we are viewing the current month (viewIndex === HIST.length) AND the day is within the current period
+      if(viewIndex===HIST.length && d === live && (d <= len || VM.length === null)) cell.classList.add('today');
+      
+      // If the month is pending a decision, day 30 is pending, and day 29 is the observation day
+      if(VM.length===null){
+          if(d===30){
+              cell.classList.add('pending');
+              num.textContent='30/1'; // potential day 30 or start of day 1
+          }
+          if(d===29 && viewIndex===HIST.length){
+              num.classList.add('red'); // Observation day indicator
+          }
+      } 
+      
+      // Handle 29 or 30 length display
+      if(VM.length === 29 && d > 29) {
+          cell.className='cell empty'; num.textContent = ''; g.textContent = '';
+      } else if (d <= len) {
+          g.textContent=fmt(gd);
+      } else if (d > len && VM.length !== null) {
+          cell.className='cell empty'; num.textContent = ''; g.textContent = '';
+      }
+      
+      cell.appendChild(num);if(g.textContent)cell.appendChild(g);grid.appendChild(cell)
+    }
+
+    const d29=addDays(start,28);
+    document.getElementById('obsNote').innerHTML=`<span style="color:#ff6b6b;font-weight:800">${fmt(d29)}</span>: Dita për vëzhgimin e Hënës së Re të muajit ${months[(VM.idx+1)%12].name}`;
+    
+    // Show buttons only for the current month state
+    const isCurrent = viewIndex === HIST.length;
+    document.getElementById('btnSeen').style.display = (isCurrent && S.length === null) ? 'inline-block' : 'none';
+    document.getElementById('btnNot').style.display = (isCurrent && S.length === null) ? 'inline-block' : 'none';
+    document.getElementById('btnNext').style.display = (isCurrent && S.length === 30) ? 'inline-block' : 'none';
+  }
+
+  // --- CALENDAR BUTTON HANDLERS ---
+  document.getElementById('prevMonth').onclick=()=>{
+      if (viewIndex > 0) {
+          viewIndex--;
+          renderCal();
+      } else {
+          // If viewing the very first known month, guess the month before it, and temporarily add to history
+          const g = prevMonthGuess(getVM());
+          HIST.unshift(g);
+          viewIndex = 0;
+          renderCal();
+      }
+  };
+
+  document.getElementById('nextMonth').onclick=()=>{
+      if (viewIndex < HIST.length) {
+          viewIndex++;
+          renderCal();
+      } else if (viewIndex === HIST.length && S.length !== null) {
+        // If viewing current month, and it is closed, show the next guessed month
+        const nextM = nextMonthInfo(S);
+        HIST.push(nextM);
+        viewIndex++;
+        renderCal();
+      }
+  };
+  
+  document.getElementById('btnSeen').onclick=async()=>{
+      if (viewIndex !== HIST.length) return; 
+
+      const closed = {...S, length: 29};
+      const nextM = nextMonthInfo(closed);
+      
+      if (await updateCalendarState(nextM, true)) {
+          // alert is replaced with status-msg update
+      }
+  };
+
+  document.getElementById('btnNot').onclick=async()=>{
+      if (viewIndex !== HIST.length) return; 
+      
+      const newS = {...S, length: 30};
+      
+      if (await updateCalendarState(newS, false)) {
+          // alert is replaced with status-msg update
+      }
+  };
+
+  document.getElementById('btnNext').onclick=async()=>{
+      if (S.length !== 30 || viewIndex !== HIST.length) return; 
+      
+      const nextM = nextMonthInfo(S);
+      
+      if (await updateCalendarState(nextM, true)) {
+          // alert is replaced with status-msg update
+      }
+  };
+
+
+  // --- ADMIN LOGIC ---
+  function renderAdmin() {
+      document.getElementById('mIdx').value = S.idx;
+      document.getElementById('mYear').value = S.year;
+      document.getElementById('mStart').value = S.start;
+  }
+
+  document.getElementById('saveBtn').onclick=async()=>{
+      const newS = {
+          idx: parseInt(document.getElementById('mIdx').value, 10),
+          year: parseInt(document.getElementById('mYear').value, 10) || S.year,
+          start: document.getElementById('mStart').value || S.start,
+          length: null // Always reset length when changing start/index
+      };
+      
+      // WARNING: This clears ALL history, so we pass current S to update with cleared history.
+      const resetS = {...newS, history: JSON.stringify([])};
+      if (await updateCalendarState(resetS, false)) {
+          // alert is replaced with status-msg update
+      }
+  };
+  
+  // --- MOON, DHIKR, ASMA, QURAN, KIBLA (Independent Modules) ---
+  
+  // Hëna (procedurale, 29/30 errët)
+  const moon=document.getElementById('moon'), mctx=moon.getContext('2d');
+  (function(){
+    const S=moon.width,R=.82*S/2,C=S/2;
+    const Nx=new Float32Array(S*S),Ny=new Float32Array(S*S),Nz=new Float32Array(S*S),mask=new Uint8Array(S*S);
+    for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x,X=(x-C)/R,Y=(y-C)/R,R2=X*X+Y*Y;if(R2<=1){mask[i]=1;Nz[i]=Math.sqrt(1-R2);Nx[i]=X;Ny[i]=Y}}
+    function fbm(u,v){function h(ix,iy){let t=(ix*374761393 ^ iy*668265263)>>>0;t=(t^(t>>>13))>>>0;t=Math.imul(t,1274126177)>>>0;t=(t^(t>>>16))>>>0;return (t&0xffffff)/0xffffff}function fade(t){return t*t*(3-2*t)}function n(x,y){const x0=Math.floor(x),y0=Math.floor(y),x1=x0+1,y1=y0+1;const sx=fade(x-x0),sy=fade(y-y0);const n00=h(x0,y0),n10=h(x1,y0),n01=h(x0,y1),n11=h(x1,y1);const ix0=n00+(n10-n00)*sx,ix1=n01+(n11-n01)*sx;return ix0+(ix1-ix0)*sy}let f=0,amp=1,freq=1,norm=0;for(let o=0;o<5;o++){f+=n(u*freq,v*freq)*amp;norm+=amp;amp*=.5;freq*=2.2}return f/norm}
+    const albedo=new Float32Array(S*S);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x;if(!mask[i])continue;const u=x/S,v=y/S;let a=fbm(u*4,v*4);a=.75*a+.25*fbm(u*16,v*16);a=.15+.85*a;albedo[i]=a}
+    window.drawMoonReal=function(day){
+      const img=mctx.createImageData(S,S),p=img.data;const d=(day===30?29:day);
+      const psi=-Math.PI+2*Math.PI*((d-1)/29.0);const Sx=-Math.sin(psi),Sy=0,Sz=Math.cos(psi);const AMB=.05,DARK=.06;
+      for(let i=0;i<S*S;i++){let v=0;if(mask[i]){if(d>=29)v=albedo[i]*DARK;else{let L=Nx[i]*Sx+Ny[i]*Sy+Nz[i]*Sz;if(L<0)L=0;v=albedo[i]*(AMB+(1-AMB)*L)}}v=Math.max(0,Math.min(1,v));const g=(v*255)|0,q=i*4;p[q]=p[q+1]=p[q+2]=g;p[q+3]=255}mctx.putImageData(img,0,0)
+    }
+  })();
+  function renderHome(){
+    const t=new Date();
+    if (S.start) {
+      const d=Math.max(1,Math.min((S.length??30),Math.floor((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(S.start+'T00:00:00'))/86400000)+1));
+      document.getElementById('todayHijri').textContent=`Sot: Dita ${d} ${months[S.idx].name} ${S.year}`;
+      drawMoonReal(d);
+    } else {
+      document.getElementById('todayHijri').textContent=`Sot: Po ngarkohet…`;
+      drawMoonReal(1); // Fallback to day 1 moon
+    }
+    document.getElementById('todayGreg').textContent=t.toLocaleDateString('sq-AL',{day:'2-digit',month:'long',year:'numeric'});
+  }
+
+  // Dhikri (transliterim shqip)
+  const MORNING=[{t:'Sejjidul‑istigfar (1x)',txt:'All-llahumme Ente Rabbi, la ilahe il-la Ente, halektenî…'},{t:'Bismilahi l‑ledhi la jadurru (3x)',txt:'Bismil-lahi l-ledhî la jadurru…'},{t:'HasbunAllahu la ilahe il‑la Hu (7x)',txt:'HasbunAllahu la ilahe il-la Hu…'},{t:'La ilahe il‑lAllahu vahdehu… (100x)',txt:'La ilahe il-lAllahu vahdehu la sherike leh…'},{t:'SubhanAllahu ue bihamdihi (100x)',txt:'SubhanAllahu ue bihamdihi.'},{t:'Ajetul‑Kursij (1x)',txt:'(Bekare 255).'},{t:'Ihlas, Felek, Nas (3x secila)',txt:'Tre suret, secila nga 3 herë.'}];
+  const EVENING=[{t:'Sejjidul‑istigfar (1x)',txt:'All-llahumme Ente Rabbi…'},{t:'Bismilahi l‑ledhi la jadurru (3x)',txt:'Bismil-lahi l-ledhî la jadurru…'},{t:'E‘udhu bi kelimati‑llahi t‑tammati (3x)',txt:'E‘udhu bi kelimati‑llahi t‑tammati…'},{t:'Ajetul‑Kursij (1x)',txt:'(Bekare 255).'},{t:'Ihlas, Felek, Nas (3x)',txt:'Tre suret, secila nga 3 herë.'}];
+  function renderDhikrList(id,arr){const box=document.getElementById(id);box.innerHTML='';arr.forEach(d=>{const el=document.createElement('details');el.innerHTML=`<summary>${d.t}</summary><div style="white-space:pre-wrap;margin-top:6px">${d.txt}</div>`;box.appendChild(el)})}
+  function renderDhikr(){renderDhikrList('dhikrMorning',MORNING);renderDhikrList('dhikrEvening',EVENING)}
+
+  // 99 Emrat (transliterim + kuptim) + Audio TTS
+  const ASMA=[['Allahu','(Zoti)'],['Er‑Rrahmani','(Gjithëmëshiruesi)'],['Er‑Rrahimi','(Mëshirëploti)'],['El‑Meliku','(Mbretëruesi)'],['El‑Kuddusi','(i Shenjti)'],['Es‑Selami','(Burimi i paqes)'],['El‑Mumin','(Siguruesi i besimit)'],['El‑Muhejmini','(Mbikëqyrësi)'],['El‑Azizi','(i Plotfuqishmi)'],['El‑Xhebbaru','(Detyruesi)'],['El‑Mutekebbiri','(Madhështori)'],['El‑Haliku','(Krijuesi)'],['El‑Bariu','(Bërësi)'],['El‑Musauiru','(Formësuesi)'],['El‑Gaffaru','(Falësi i madh)'],['El‑Kahharu','(Nënshtruesi)'],['El‑Vehhabu','(Dhënësi i madh)'],['Er‑Rezzaku','(Furnizuesi)'],['El‑Fettahu','(Hapësi)'],['El‑Alimu','(i Gjithëdituri)'],['El‑Kabidu','(Ngushtuesi)'],['El‑Basitu','(Zgjeruesi)'],['El‑Khafidu','(Ulësuesi)'],['Er‑Rrafiu','(Lartësuesi)'],['El‑Muizzu','(Nderuesi)'],['El‑Mudhillu','(Poshtëruesi)'],['Es‑Semiu','(Dëgjuesi)'],['El‑Besiru','(Vëzhguesi)'],['El‑Hakemu','(Gjykatësi)'],['El‑Adlu','(i Drejti)'],['El‑Latifu','(i Buti i hollë)'],['El‑Habiru','(i Mirinformuari)'],['El‑Halimu','(i Buti)'],['El‑Azimu','(i Madhërishmi)'],['El‑Ghafuru','(Falësi)'],['Esh‑Shekuru','(Shpërblyesi mirënjohës)'],['El‑Aliyyu','(i Larti)'],['El‑Kebiru','(i Madhi)'],['El‑Hafizu','(Ruajtësi)'],['El‑Mukitu','(Përkujdesësi)'],['El‑Hasibu','(Llogaritësi)'],['El‑Xhelilu','(Fisniku i madh)'],['El‑Kerimu','(Bujari)'],['Er‑Rrakibu','(Mbikëqyrësi)'],['El‑Muxhibu','(Përgjigjësi)'],['El‑Vasiu','(i Gjithpërhapuri)'],['El‑Hakimu','(i Urtë)'],['El‑Vedudu','(Dashamirësi)'],['El‑Mexhidu','(i Lavdishmi)'],['El‑Baithu','(Ringjallësi)'],['Esh‑Shehidu','(Dëshmitari)'],['El‑Hakku','(e Vërteta)'],['El‑Vekilu','(Kujdestari)'],['El‑Kavijju','(i Fuqishmi)'],['El‑Metinu','(i Forti)'],['El‑Velijju','(Mbrojtësi‑Mik)'],['El‑Hamidu','(i Lavdëruari)'],['El‑Muhsiju','(Numëruesi)'],['El‑Mubdiu','(Filluesi)'],['El‑Muidu','(Përsëritësi)'],['El‑Muhjiju','(Jeta‑dhënësi)'],['El‑Mumitu','(Vdekje‑dhënësi)'],['El‑Hajju','(i Gjalli)'],['El‑Kajjumu','(Mbajtësi i gjithçkaje)'],['El‑Vaxhidu','(Gjetësi)'],['El‑Mexhidu','(i Lavdishmi)'],['El‑Vahidi','(Një i Vetmi)'],['Es‑Samedu','(i Pavaruri)'],['El‑Kadiru','(i Fuqishmi)'],['El‑Muktediru','(i Gjithëfuqishmi)'],['El‑Mukeddimu','(Paraprijësi)'],['El‑Muehhiru','(Vonesëbërësi)'],['El‑Evvelu','(i Pari)'],['El‑Ahiru','(i Fundit)'],['Ez‑Zahiru','(i Dukshmi)'],['El‑Batinu','(i Padukshmi)'],['El‑Veliju','(Mbrojtësi)'],['El‑Muteali','(i Lartësuari)'],['El‑Berru','(Mirëbërësi)'],['Et‑Tevvabu','(Pranuesi i pendimit)'],['El‑Muntekimu','(Hakmarrësi me të drejtë)'],['El‑Afuvvu','(Falësi i plotë)'],['Er‑Rraufu','(i Buti i Mëshirshëm)'],['Melikul‑Mulku','(Sovrani i Mbretërisë)'],['Dhul‑Xhelali ve‑l‑Ikrami','(i Madhërisë dhe Bujarisë)'],['El‑Muksitu','(Drejtësuesi)'],['El‑Xhamiu','(Mbledhësi)'],['El‑Ghaniyyu','(i Pasuri)'],['El‑Mughniju','(Pasuruesi)'],['El‑Maniu','(Penguesi)'],['Ed‑Darru','(Sjellësi i dënimit me urtësi)'],['En‑Nafiu','(Dobiprurësi)'],['En‑Nuru','(Drita)'],['El‑Hadi','(Udhëzuesi)'],['El‑Bedii','(Krijues pa shembull)'],['El‑Baki','(i Përhershmi)'],['El‑Varithu','(Trashëgimtari)'],['Er‑Rreshidu','(Udhëzuesi i Drejtë)'],['Es‑Saburu','(Durimtari)']];
+  function speakName(t){try{const u=new SpeechSynthesisUtterance(t.replaceAll('‑',' ').replaceAll('-',' '));u.lang='sq-AL';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+  function renderAsma(){const box=document.getElementById('asmaList');box.innerHTML='';ASMA.forEach((x,i)=>{const row=document.createElement('div');row.style.display='flex';row.style.alignItems='center';row.style.justifyContent='space-between';row.style.gap='8px';row.style.padding='6px 0';const left=document.createElement('div');left.textContent=`${String(i+1).padStart(2,'0')}. ${x[0]} ${x[1]}`;const btn=document.createElement('button');btn.className='btn btn3d';btn.textContent='Audio';btn.onclick=()=>speakName(x[0]);row.appendChild(left);row.appendChild(btn);box.appendChild(row)})}
+
+  // Kurani: Mushaf + Tekst + Audio
+  const surahSel=document.getElementById('surahSel'), qBox=document.getElementById('quranBox'), mushafBox=document.getElementById('mushafBox'), audio=document.getElementById('surahAudio');
+  for(let i=1;i<=114;i++){const o=document.createElement('option');o.value=i;o.textContent=`Surja ${i}`;surahSel.appendChild(o)}
+  function pad3(n){return String(n).padStart(3,'0')}
+  document.getElementById('loadSurah').onclick=async()=>{
+    const n=parseInt(surahSel.value,10); const mode=[...document.querySelectorAll('input[name="mode"]')].find(r=>r.checked).value;
+    qBox.style.display='none'; mushafBox.style.display='none'; mushafBox.innerHTML=''; qBox.innerHTML='Po ngarkohet…'; audio.style.display='none'; audio.src='';
+    try{
+      const r=await fetch(`https://api.alquran.cloud/v1/surah/${n}/quran-uthmani`); const j=await r.json(); const ayahs=j.data.ayahs;
+      audio.src=`https://cdn.islamic.network/quran/audio-surah/128/ar.alafasy/${n}.mp3`; audio.style.display='block';
+      if(mode==='text'){ qBox.innerHTML=''; qBox.style.display='block'; ayahs.forEach(a=>{const d=document.createElement('div');d.className='ayah';d.innerHTML=`<span class="ayah-num">${a.numberInSurah}</span> ${a.text}`;qBox.appendChild(d)}) }
+      else{ const pages=ayahs.map(a=>a.page); const minP=Math.min(...pages), maxP=Math.max(...pages); mushafBox.style.display='grid';
+        for(let p=minP;p<=maxP;p++){ const img=document.createElement('img'); img.loading='lazy'; img.src=`https://quran.ksu.edu.sa/png_big/${pad3(p)}.png`; img.style.width='100%'; img.style.borderRadius='12px'; img.style.background='#000';
+          img.onerror=()=>{mushafBox.innerHTML='S’u ngarkuan imazhet e Mushafit. Po kaloj në tekst…'; qBox.style.display='block'; qBox.innerHTML=''; ayahs.forEach(a=>{const d=document.createElement('div'); d.className='ayah'; d.innerHTML=`<span class="ayah-num">${a.numberInSurah}</span> ${a.text}`; qBox.appendChild(d)})};
+          mushafBox.appendChild(img);
+        }
+      }
+    }catch(e){ mushafBox.style.display='none'; qBox.style.display='block'; qBox.textContent='Nuk u arrit të merrej surja. Provo përsëri.' }
+  };
+
+  // Kibla
+  const KAABA={lat:21.4225,lon:39.8262}, qdir=document.getElementById('qdir'), arrow=document.getElementById('arrow');
+  const toRad=d=>d*Math.PI/180;
+  function bearing(lat,lon){const φ1=toRad(lat),λ1=toRad(lon),φ2=toRad(KAABA.lat),λ2=toRad(KAABA.lon);const y=Math.sin(λ2-λ1)*Math.cos(φ2);const x=Math.cos(φ1)*Math.sin(φ2)-Math.sin(φ1)*Math.cos(φ2)*Math.cos(λ2-λ1);return (Math.atan2(y,x)*180/Math.PI+360)%360}
+  
+  function setupKibla() {
+      if(navigator.geolocation){
+          navigator.geolocation.getCurrentPosition(pos=>{
+              const b=bearing(pos.coords.latitude,pos.coords.longitude);
+              qdir.textContent=`Drejtimi i Kiblës: ${b.toFixed(0)}° (nga Veriu)`;
+              arrow.style.transform=`translate(-50%,-85px) rotate(${b}deg)`;
+              if(window.DeviceOrientationEvent){
+                  window.addEventListener('deviceorientation',e=>{
+                      const h=e.webkitCompassHeading ?? (e.alpha?360-e.alpha:0);
+                      const rot=(b-h+360)%360;
+                      arrow.style.transform=`translate(-50%,-85px) rotate(${rot}deg)`;
+                  });
+                  qdir.textContent = 'Drejtimi: Lëvizni telefonin (Veriu: 0°).';
+              }
+          },_=>qdir.textContent='Lejo “Location” për Kiblen');
+      } else {
+          qdir.textContent='Geolokacioni jo i disponueshëm.';
+      }
+  }
+
+  // PWA/SERVICE WORKER (I futur direkt ne kod, shërben vetveten)
+  const swCode = `
+      const CACHE_NAME = 'hena-e-re-v1';
+      const urlsToCache = ['index.html']; 
+
+      self.addEventListener('install', event => {
+          event.waitUntil(
+              caches.open(CACHE_NAME).then(cache => {
+                  return cache.addAll(urlsToCache);
+              })
+          );
+          self.skipWaiting();
+      });
+
+      self.addEventListener('fetch', event => {
+          // Kërkon çdo gjë nga cache. Për këtë skedar të vetëm funksionon.
+          event.respondWith(
+              caches.match(event.request).then(response => {
+                  return response || fetch(event.request);
+              })
+          );
+      });
+
+      self.addEventListener('activate', event => {
+          const cacheWhitelist = [CACHE_NAME];
+          event.waitUntil(
+              caches.keys().then(cacheNames => {
+                  return Promise.all(
+                      cacheNames.map(cacheName => {
+                          if (cacheWhitelist.indexOf(cacheName) === -1) {
+                              return caches.delete(cacheName);
+                          }
+                      })
+                  );
+              })
+          );
+      });
+  `;
+  
+  async function registerServiceWorkerInline() {
+    if ('serviceWorker' in navigator) {
+        try {
+            // Krijo nje Blob per te ngarkuar SW pa skedar fizik
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+
+            const registration = await navigator.serviceWorker.register(swUrl, { scope: './' });
+            console.log('ServiceWorker regjistruar me sukses (Inline):', registration.scope);
+        } catch (err) {
+            console.log('Regjistrimi i ServiceWorker dështoi (Inline):', err);
+        }
+    }
+  }
+
+  // --- START THE APP ---
+  document.addEventListener('DOMContentLoaded', () => {
+    initUI();
+    initFirebase();
+    registerServiceWorkerInline(); // Regjistro Service Worker-in
+  });
+</script>
+</body>
+</html>
+
